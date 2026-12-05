@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 32" shape-rendering="crispEdges">
+<!-- potion -->
+<path d="M12 3h8v4h-8zm-2 4h12v6h3v14H7V13h3z" fill="#d7d2ad"/><path d="M10 16h12v8H10z" fill="#dc685b"/><path d="M12 3h8v3h-8z" fill="#937249"/>
+<!-- lens -->
+<path d="M43 5h13v3h4v13h-4v3H43v-3h-4V8h4z" fill="#c6a65b"/><path d="M45 9h9v3h3v6h-3v3h-9v-3h-3v-6h3z" fill="#80c9c5"/><path d="m56 21 4-4 7 8-4 4z" fill="#a4824d"/>
+<!-- laser -->
+<path d="M70 18h16v-4h7v4h3v5h-9l-3 5h-6v-5h-8z" fill="#b9c8b7"/><path d="M73 16h11v5H73z" fill="#ce6b54"/><path d="M94 15h8v3h-8z" fill="#f3d16b"/>
+<!-- tonic -->
+<path d="M110 3h8v4h-8zm-2 4h12v5l4 4v11h-20V16l4-4z" fill="#a8d7ce"/><path d="M107 18h14v7h-14z" fill="#74b86e"/><path d="M109 3h10v4h-10z" fill="#b89a5c"/>
+<!-- scroll -->
+<path d="M135 5h19v3h3v18h-19v-3h-3z" fill="#eedaa2"/><path d="M138 9h15v2h-15zm0 5h12v2h-12zm0 5h14v2h-14z" fill="#9a7652"/><path d="M134 5h4v18h-4zm20 3h4v18h-4z" fill="#b8915c"/>
+<!-- loot -->
+<path d="M174 7h4V4h8v3h4v5l-3 3 4 5v7h-22v-7l4-5-3-3V7z" fill="#b88a4a"/><path d="M174 8h12l-3 6h-6z" fill="#e1c170"/><path d="M175 17h10v7h-10z" fill="#d2ad59"/><path d="M179 18h3v5h-3z" fill="#725333"/>
+</svg>

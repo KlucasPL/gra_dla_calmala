@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a20">
+  <title>Pan Kleks i Stalowy Sen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="engine.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">✦</span><div><span class="eyebrow">PRZYGODA W ŚWIECIE BAJEK</span><h1>PAN KLEKS <span>I STALOWY SEN</span></h1></div></div>
+      <div class="edition"><span class="led"></span> BAŚNIOWA GRA RPG <b> / 199X</b></div>
+    </header>
+    <main class="cabinet">
+      <div class="cabinet-top"><span>✦ &nbsp; AKADEMIA PANA KLEKSA &nbsp; ✦</span><span class="serial">ODDZIAŁ SPRAW NIEZWYKŁYCH &nbsp; / &nbsp; NR 01</span></div>
+      <div class="game-layout">
+        <section class="main-column" aria-label="Widok gry">
+          <div class="screen-heading"><div><span class="tiny-label">OBECNE MIEJSCE</span><h2 id="location">Stalowy korytarz</h2></div><div class="screen-number">KIERUNEK <strong id="facing">PÓŁNOC</strong> <span>✦</span></div></div>
+          <div class="view-frame">
+            <div id="scene" class="scene" data-room="hall" data-foe="ink" role="img" aria-label="Mroczna stalowa komnata pełna niezwykłych maszyn">
+              <div class="scene-overlay"></div><div class="wall-notice">■ &nbsp; PRZED TOBĄ ŚCIANA</div><div class="scene-caption"><span>◈</span> PO DRUGIEJ STRONIE BAJKI</div><div class="crosshair">✧</div>
+            </div>
+            <div class="frame-corner tl"></div><div class="frame-corner tr"></div><div class="frame-corner bl"></div><div class="frame-corner br"></div>
+          </div>
+          <div class="enemy-bar"><div class="enemy-icon">☠</div><div class="enemy-info"><div class="enemy-title"><span id="enemy">Kleks z atramentu</span><span>ZAGROŻENIE</span></div><progress id="enemy-hp" max="100" value="100">100%</progress></div><span class="enemy-end">⚔</span></div>
+          <div class="lower-grid">
+            <section class="panel chronicle"><div class="panel-title"><span>✦ &nbsp; DZIENNIK PRZYGODY</span><span class="panel-index">01 / 03</span></div><div id="log" class="log" aria-live="polite"><p><span>›</span> Przed tobą otwierają się stalowe wrota.</p><p><span>›</span> Coś tu bardzo nie pasuje do bajki...</p><p class="muted-log">Wybierz kierunek lub przygotuj się do walki.</p></div></section>
+            <section class="panel quest"><div class="panel-title"><span>◆ &nbsp; TWOJE ZADANIE</span><span class="panel-index">02 / 03</span></div><div id="objective"><span class="quest-kicker">GŁÓWNA OPOWIEŚĆ</span><p>Odkryj tajemnicę stalowej komnaty i przywróć porządek w bajce.</p></div><div class="quest-flourish">✦ · · · · · · · · · ✦</div></section>
+          </div>
+        </section>
+        <aside class="sidebar" aria-label="Drużyna i sterowanie">
+          <section class="side-section party-section"><div class="section-heading"><div><span class="tiny-label">BOHATEROWIE BAJKI</span><h2>Twoja drużyna</h2></div><span class="heading-symbol">✳</span></div><div id="party" class="party"><div class="party-card"><div class="portrait portrait-kleks">✦<span>🧙</span></div><div class="party-copy"><strong>Pan Kleks</strong><small>UCZONY CZARODZIEJ</small><div class="mini-hp"><i></i></div></div><span class="party-value">♥</span></div><div class="party-card empty-card"><div class="portrait empty-portrait">?</div><div class="party-copy"><strong>Miejsce na bohatera</strong><small>BAJKI KRYJĄ WIELU PRZYJACIÓŁ</small></div></div></div></section>
+          <section class="side-section controls-section"><div class="section-heading compact"><div><span class="tiny-label">DOKĄD TERAZ?</span><h2>W drogę</h2></div><span class="heading-symbol">⌖</span></div><div class="controls-grid"><div class="direction-pad"><span></span><button data-action="forward" aria-label="Idź naprzód">▲</button><span></span><button data-action="left" aria-label="Skręć w lewo">◀</button><button data-action="back" aria-label="Idź w tył">▼</button><button data-action="right" aria-label="Skręć w prawo">▶</button></div><div class="action-stack"><button data-action="interact"><span>✋</span> ZBADAJ</button><button data-action="flee"><span>↶</span> UCIEKAJ</button></div></div><div class="combat-buttons"><button data-action="attack"><span>⚔</span> ATAK</button><button data-action="spell"><span>✦</span> CZAR</button><button data-action="item"><span>✚</span> PRZEDMIOT</button></div><p class="controls-hint">STRZAŁKI / WSAD &nbsp;·&nbsp; RUCH <span>✦</span> PRZYCISKI &nbsp;·&nbsp; AKCJA</p></section>
+          <section class="side-section inventory-section"><div class="section-heading compact"><div><span class="tiny-label">CO MASZ PRZY SOBIE</span><h2>Ekwipunek</h2></div><span class="heading-symbol">◇</span></div><div id="inventory" class="inventory"><div class="slot">✦</div><div class="slot">✚</div><div class="slot empty-slot">·</div><div class="slot empty-slot">·</div><div class="slot empty-slot">·</div></div></section>
+          <section class="side-section map-section"><div class="section-heading compact"><div><span class="tiny-label">ŚLADAMI PRZYGODY</span><h2>Mapa</h2></div><button type="button" data-action="scout" title="Wyślij oko balonikiem · 1 MP" aria-keyshortcuts="Q">ZWIAD [Q]</button></div><div id="map" class="map"><span>✦</span><small>NIEZNANE KORYTARZE CZEKAJĄ</small></div></section>
+        </aside>
+      </div>
+      <footer class="cabinet-bottom"><div id="status"><span class="led"></span> GOTOWY NA PRZYGODĘ</div><div class="footer-actions"><details><summary>JAK GRAĆ?</summary><p>Poruszaj się strzałkami lub klawiszami W / A / S / D. E — zbadaj, 1 — atak, 2 — czar, 3 — przedmiot, 4 — ucieczka.</p></details><button data-action="restart">↻ &nbsp; NOWA GRA</button></div></footer>
+    </main>
+    <footer class="page-footer"><span>BAJKA SPOTYKA MASZYNĘ.</span><span>STWORZONE Z ODROBINĄ MAGII &nbsp; ✦</span></footer>
+  </div>
+</body>
+</html>
