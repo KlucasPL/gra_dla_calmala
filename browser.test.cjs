@@ -74,6 +74,28 @@ test('Chromium: od pierwszego kroku przez finał z laserem po restart; widok mob
     const click = action => evaluate(`document.querySelector('[data-action="${action}"]').click()`);
     await click('right');
     assert.equal((await snapshot()).facing, initial.facing);
+    for (const action of ['interact', 'forward', 'attack']) await click(action);
+    const combatFeedback = await evaluate(`({
+      impact: document.querySelector('#combat-feedback')?.textContent,
+      hurt: document.querySelector('.member[data-hurt="true"]')?.textContent,
+      enemyHp: document.querySelector('#enemy-hp').value
+    })`);
+    assert.match(combatFeedback.impact || '', /-5/);
+    assert.match(combatFeedback.hurt || '', /Kleks/);
+    assert.equal(combatFeedback.enemyHp, 7);
+    await click('interact');
+    assert.equal(await evaluate("document.querySelector('#combat-feedback')?.textContent"), '');
+    assert.equal(await evaluate("!!document.querySelector('.member[data-hurt=\"true\"]')"), false);
+    await click('attack');
+    assert.match(await evaluate("document.querySelector('#combat-feedback').textContent"), /-5/);
+    await click('attack');
+    assert.match(await evaluate("document.querySelector('#combat-feedback').textContent"), /-2/);
+    assert.equal(await evaluate("!!document.querySelector('.member[data-hurt=\"true\"]')"), false);
+    await click('restart');
+    await click('forward');
+    await click('flee');
+    assert.equal(await evaluate("document.querySelector('#combat-feedback').textContent"), '');
+    await click('restart');
     for (const action of ['interact', 'forward', 'spell']) await click(action);
     await evaluate("document.querySelector('#inventory button[data-icon=\"potion\"]').click()");
     assert.equal(await evaluate("document.querySelector('#inventory button[data-icon=\"potion\"]')"), null);
@@ -126,6 +148,32 @@ test('Chromium: od pierwszego kroku przez finał z laserem po restart; widok mob
     await click('restart');
     await evaluate("document.dispatchEvent(new KeyboardEvent('keydown', {key:'q', bubbles:true}))");
     assert.match(await evaluate("document.querySelector('#log').textContent"), /oko|balon/i);
+    for (const [width, height, mobile] of [[1920, 600, false], [320, 568, true]]) {
+      await call('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
+      assert.equal(await evaluate("!!document.querySelector('#open-map')"), true, 'map can be opened');
+      await evaluate("document.querySelector('#open-map').focus(); document.querySelector('#open-map').click()");
+      const mapBounds = await evaluate(`(() => {
+        const dialog = document.querySelector('#map-dialog'), map = document.querySelector('#map');
+        const rect = dialog.getBoundingClientRect();
+        return {open: dialog.open, fits: rect.top >= 0 && rect.left >= 0 && rect.bottom <= innerHeight && rect.right <= innerWidth,
+          mapFits: map.scrollHeight <= map.clientHeight && map.scrollWidth <= map.clientWidth,
+          dialogFits: dialog.scrollHeight <= dialog.clientHeight && dialog.scrollWidth <= dialog.clientWidth,
+          focusInside: dialog.contains(document.activeElement)};
+      })()`);
+      assert.deepEqual(mapBounds, { open: true, fits: true, mapFits: true, dialogFits: true, focusInside: true },
+        `${width}×${height}: cała mapa i legenda są widoczne bez przewijania`);
+      const facingBeforeMapKey = (await snapshot()).facing;
+      await call('Input.dispatchKeyEvent', { type: 'keyDown', key: 'a', code: 'KeyA', windowsVirtualKeyCode: 65 });
+      await call('Input.dispatchKeyEvent', { type: 'keyUp', key: 'a', code: 'KeyA', windowsVirtualKeyCode: 65 });
+      assert.equal((await snapshot()).facing, facingBeforeMapKey, 'game controls do not fire inside the map');
+      if (mobile) {
+        await evaluate("document.querySelector('#close-map').click()");
+      } else {
+        await call('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+        await call('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+      }
+      assert.equal(await evaluate("!document.querySelector('#map-dialog').open && document.activeElement.id === 'open-map'"), true);
+    }
     assert.deepEqual(exceptions, []);
     await call('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
     assert.equal(await evaluate('document.documentElement.scrollWidth <= 390 && window.innerWidth === 390'), true);

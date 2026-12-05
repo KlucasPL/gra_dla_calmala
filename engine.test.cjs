@@ -9,6 +9,71 @@ const perform = (state, ...actions) => {
   return view(state);
 };
 
+test('objective gives actionable controls for the next opportunity and changes with facing', () => {
+  const state = createGame();
+  assert.match(view(state).objective, /naciśnij E .*Pinokia/i);
+  const east = perform(state, 'interact').objective;
+  assert.match(east, /biblioteki/i);
+  assert.match(east, /naprzód.*W/i);
+  assert.match(perform(state, 'left').objective, /prawo.*D/i);
+  assert.match(perform(state, 'left').objective, /tył.*S/i);
+  assert.match(perform(state, 'left').objective, /lewo.*A/i);
+  assert.match(perform(state, 'right', 'back').objective, /pokonaj/i);
+});
+
+test('arrival reveals a chest without opening it and then guides the return', () => {
+  const state = createGame();
+  const approach = perform(state, 'right', 'forward');
+  assert.match(approach.objective, /naprzód.*W.*skrzyni/i);
+  const arrival = perform(state, 'forward');
+  assert.deepEqual(arrival.chest, { opened: false });
+  assert.match(arrival.objective, /E.*otworzyć skrzynię/i);
+  const opened = perform(state, 'interact');
+  assert.deepEqual(opened.chest, { opened: true });
+  assert.match(opened.objective, /tył.*S.*wrócić/i);
+});
+
+test('map reveals only the tile faced, remembers discoveries on retreat, and resets', () => {
+  const state = createGame();
+  const initial = view(state).explorationMap;
+  assert.ok(Array.isArray(initial), 'the map shows exploration progress');
+  assert.deepEqual(initial, [
+    '       ', '       ', '       ', ' @?    ',
+    '       ', '       ', '       ', '       ',
+  ]);
+  assert.equal(initial[3][1], '@');
+  assert.equal(initial[3][2], '?');
+  assert.equal(initial[3][0], ' ');
+  assert.equal(initial[2][1], ' ');
+  const turned = perform(state, 'left');
+  assert.equal(turned.explorationMap[2][1], '#');
+  assert.equal(turned.explorationMap[3][0], ' ');
+  assert.deepEqual(perform(state, 'forward').explorationMap, turned.explorationMap);
+  const battle = perform(state, 'right', 'forward');
+  assert.equal(battle.explorationMap[3][1], '·');
+  assert.equal(battle.explorationMap[3][2], '@');
+  assert.equal(battle.explorationMap[3][3], '?');
+  const retreat = perform(state, 'flee');
+  assert.equal(retreat.explorationMap[3][1], '@');
+  assert.equal(retreat.explorationMap[3][2], '·');
+  assert.equal(retreat.explorationMap[2][1], '#');
+  assert.deepEqual(perform(state, 'restart').explorationMap, initial);
+});
+
+test('moving backward reveals the attempted tile without exposing other directions', () => {
+  const state = createGame();
+  const blocked = perform(state, 'back');
+  assert.equal(blocked.explorationMap[3][0], '#');
+  assert.equal(blocked.explorationMap[2][1], ' ');
+  assert.equal(blocked.explorationMap[3][1], '@');
+  const cellar = perform(state, 'right', 'forward');
+  assert.equal(cellar.explorationMap[4][1], '@');
+  assert.equal(cellar.explorationMap[5][1], '?');
+  const returned = perform(state, 'back');
+  assert.equal(returned.explorationMap[4][1], '·');
+  assert.equal(returned.explorationMap[3][1], '@');
+});
+
 test('classic script exposes the API without CommonJS', () => {
   const sandbox = {};
   runInNewContext(readFileSync(`${__dirname}/engine.js`, 'utf8'), sandbox);

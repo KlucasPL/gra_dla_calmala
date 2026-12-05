@@ -51,6 +51,7 @@
       x: 1, y: 3, heading: 1, status: 'playing', battle: null, entry: null,
       party: [member('kleks', 'Pan Kleks (Ambroży Kleks)', 17, 4)], inventory: [potion],
       defeated: [], pinocchio: false, hood: false, openedChests: [], upgraded: false,
+      visited: ['1,3'], known: ['1,3', '2,3'],
       log: [
         'Wielki Elektronik odciął prąd w mojej Akademii i zostawił robota na straży cudownej kuli. Zbiorę drużynę, uruchomię laser i odzyskam kulę!',
         'Piegowa iskra i laser to pomysły stworzone na potrzeby tej gry.',
@@ -74,13 +75,28 @@
     return null;
   }
 
+  function remember(state, x, y) {
+    if (!grid[y]?.[x]) return;
+    const position = `${x},${y}`;
+    if (!state.known.includes(position)) state.known.push(position);
+  }
+
+  function lookAhead(state) {
+    const [dx, dy] = steps[state.heading];
+    remember(state, state.x + dx, state.y + dy);
+  }
+
   function enter(state, x, y) {
     const tile = grid[y]?.[x];
+    remember(state, x, y);
     const obstacle = blockedBy(state, tile);
     if (obstacle) return say(state, obstacle);
     state.entry = [state.x, state.y];
     state.x = x;
     state.y = y;
+    const position = `${x},${y}`;
+    if (!state.visited.includes(position)) state.visited.push(position);
+    lookAhead(state);
     say(state, `Wchodzisz: ${areas[tile][1]}.`);
     const id = roomsWithEnemies[tile];
     if (id && !state.defeated.includes(id)) {
@@ -228,6 +244,7 @@
           say(state, 'Walka blokuje ruch. Wybierz atak, zaklęcie, miksturę albo odwrót.');
         } else if (action === 'left' || action === 'right') {
           state.heading = (state.heading + (action === 'left' ? 3 : 1)) % 4;
+          lookAhead(state);
         } else {
           const [dx, dy] = steps[state.heading];
           const sign = action === 'forward' ? 1 : -1;
@@ -239,6 +256,7 @@
         if (state.battle) {
           [state.x, state.y] = state.entry;
           state.battle = null;
+          lookAhead(state);
           say(state, 'Cofasz się do poprzedniego pola. Wróg odzyskuje siły.');
         }
         break;
@@ -279,28 +297,38 @@
       return 'Pokonaj wroga. Zaklęcie kosztuje 2 pkt. many; odwrót cofa o jedno pole.';
     }
     const branch = branches[room];
+    const guide = direction => {
+      const difference = (direction - state.heading + 4) % 4;
+      return [
+        'Idź naprzód (W / ↑)',
+        'Skręć w prawo (D / →), potem idź naprzód (W / ↑)',
+        'Idź w tył (S / ↓)',
+        'Skręć w lewo (A / ←), potem idź naprzód (W / ↑)',
+      ][difference];
+    };
     if (branch) {
-      if (state.openedChests.includes(room)) return `Skrzynia jest już pusta. Wróć na ${branch.exit}.`;
-      if (state.y === branch.chestY) return `Użyj interakcji, by otworzyć skrzynię. Powrót: na ${branch.exit}.`;
-      return `Idź dalej na ${branch.deeper} do skrzyni albo wróć na ${branch.exit}.`;
+      const deeper = room === 'archive' ? 0 : 2;
+      if (state.openedChests.includes(room)) return `Skrzynia jest już pusta. ${guide((deeper + 2) % 4)}, aby wrócić.`;
+      if (state.y === branch.chestY) return 'Naciśnij E (ZBADAJ), aby otworzyć skrzynię.';
+      return `${guide(deeper)} do skrzyni albo zawróć.`;
     }
     if (room === 'hall' && !state.pinocchio) {
-      return 'Użyj interakcji, by zaprosić Pinokia. Opcjonalnie: piwnica na południu (S).';
+      return 'Naciśnij E (ZBADAJ), by zaprosić Pinokia. Opcjonalnie: piwnica na południu.';
     }
     if (room === 'library' && !state.hood) {
-      return 'Użyj interakcji, by zaprosić Czerwonego Kapturka. Opcjonalnie: archiwum na północy (N).';
+      return 'Naciśnij E (ZBADAJ), by zaprosić Czerwonego Kapturka. Opcjonalnie: archiwum na północy.';
     }
     if (room === 'forge' && !state.upgraded && !state.inventory.includes(lens)) {
-      return 'Użyj interakcji, by wyjąć soczewkę z imadła. Opcjonalnie: skarbiec na południu (S).';
+      return 'Naciśnij E (ZBADAJ), by wyjąć soczewkę z imadła. Opcjonalnie: skarbiec na południu.';
     }
     if (room === 'lab' && !state.upgraded) {
-      return state.inventory.includes(lens) ? 'Użyj interakcji, by zainstalować soczewkę i uleczyć drużynę.'
-        : 'Wróć o pole na zachód (W) po soczewkę z kuźni.';
+      return state.inventory.includes(lens) ? 'Naciśnij E (ZBADAJ), by zainstalować soczewkę i uleczyć drużynę.'
+        : `${guide(3)} po soczewkę z kuźni.`;
     }
     const destinations = { hall: 'biblioteki', library: 'kuźni', forge: 'laboratorium', lab: 'rdzenia' };
-    const detours = { hall: ' piwnica na południu (S)', library: ' archiwum na północy (N)', forge: ' skarbiec na południu (S)' };
+    const detours = { hall: ' piwnica na południu', library: ' archiwum na północy', forge: ' skarbiec na południu' };
     const detour = detours[room] ? ` Opcjonalnie:${detours[room]}.` : '';
-    return `Idź na wschód (E) do ${destinations[room]}.${detour}`;
+    return `${guide(1)} do ${destinations[room]}.${detour}`;
   }
 
   function view(state) {
@@ -318,6 +346,10 @@
       chest: branches[room]?.chestY === state.y ? { opened: state.openedChests.includes(room) } : null,
       // North-up minimap: # wall, @ player, letters mark areas.
       map: grid.map((row, y) => y === state.y ? row.slice(0, state.x) + '@' + row.slice(state.x + 1) : row),
+      explorationMap: grid.map((row, y) => [...row].map((tile, x) =>
+        x === state.x && y === state.y ? '@' : !state.known.includes(`${x},${y}`) ? ' '
+          : tile === '#' ? '#' : state.visited.includes(`${x},${y}`) ? '·' : '?'
+      ).join('')),
       status: state.status, facing: directions[state.heading],
     };
   }

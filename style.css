@@ -46,11 +46,32 @@
 .inventory .item[data-icon="scroll"]:before{background-position:-104px 0}
 .inventory .item[data-icon="loot"]:before{background-position:-130px 0}
 .map{max-width:100%;max-height:160px;overflow:auto}
+.map-content{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px;align-items:start}
+.map-legend{margin:0;color:#b9c9b9;font:15px/1 'VT323',monospace;overflow-wrap:anywhere}
+#open-map,#close-map{cursor:pointer;background:#263a3b;border:1px solid #87977d;color:#e5d49a;padding:10px;font:16px 'VT323',monospace}
+#open-map{width:100%;text-align:left}
+#map-dialog{box-sizing:border-box;width:min(460px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);overflow:visible;padding:20px;background:#17292c;border:2px solid #b19d67;color:#e5d49a;box-shadow:0 12px 50px #000b}
+#map-dialog::backdrop{background:#071013d9}
+.map-dialog-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.map-dialog-heading h2{margin:4px 0 0;font:28px 'VT323',monospace}
+#map-dialog .map-content{grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:20px}
+#map-dialog .map{box-sizing:content-box;min-height:0;max-height:none;overflow:visible;padding:12px;font:24px/1.1 'VT323',monospace}
+#map-dialog .map-legend{font:20px/1.25 'VT323',monospace}
+@media (max-width:400px){#map-dialog{padding:14px}#map-dialog .map-content{gap:10px}#map-dialog .map{font-size:20px;padding:8px}#map-dialog .map-legend{font-size:18px}}
+.combat-feedback{position:absolute;inset:0;z-index:4;display:grid;place-items:center;pointer-events:none}
+.combat-feedback:has(.enemy-damage){animation:hit-flash .5s ease-out}
+.enemy-damage{display:block;color:#fff3bd;text-shadow:2px 2px #8e2c29,0 0 16px #ffae55;font:36px 'VT323',monospace;animation:enemy-impact 1s ease-out forwards}
+.member[data-hurt="true"]{border-color:#f18a73;animation:party-impact .65s ease-out}
+.party-damage{color:#ffb5a2;white-space:nowrap;font:20px 'VT323',monospace;animation:party-impact .65s ease-out}
+@keyframes enemy-impact{0%{opacity:0;transform:scale(.6) translateY(10px)} 20%{opacity:1;transform:scale(1.25)} 70%{opacity:1} 100%{opacity:0;transform:translateY(-45px)}}
+@keyframes party-impact{0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-5px)} 40%,80%{transform:translateX(5px)}}
+@keyframes hit-flash{0%{background:#ffdfaa77}100%{background:transparent}}
+@media (prefers-reduced-motion:reduce){.combat-feedback:has(.enemy-damage),.enemy-damage,.member[data-hurt="true"],.party-damage{animation:none}}
 /* On shorter desktop displays, keep the expanded map scrollable without
    pushing the cabinet controls below the viewport. */
 @media (min-width:1001px) and (max-height:1000px){
   .map{max-height:100px}
   .topbar{margin-bottom:10px}
   .sidebar{gap:6px}
-  .side-section{padding:8px}
+  .side-section{padding:5px 8px}
 }
