@@ -27,3 +27,7 @@ Wielki Elektronik i kula, którą kontroluje energię, nawiązują do filmu [*Wy
 ## Testy
 
 `node --test` uruchamia testy silnika oraz test otwarcia gry w Chromium. Do testów potrzebny jest Node.js 22+ i Chromium w `PATH` (lub ścieżka ustawiona przez `CHROMIUM`). Gra nie wymaga Node.js.
+
+## GitHub Pages
+
+W ustawieniach repozytorium wybierz **Settings → Pages → Build and deployment → Source → GitHub Actions**. Workflow `Publish game to GitHub Pages` publikuje grę po każdym pushu do `main`; można go też uruchomić ręcznie z zakładki **Actions**. Po udanym wdrożeniu gra będzie dostępna pod adresem <https://klucaspl.github.io/gra_dla_calmala/>.
